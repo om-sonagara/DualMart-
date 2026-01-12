@@ -1,0 +1,159 @@
+{% extends 'supplier_base.html' %}
+
+{% block page_title %}Profile Settings{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8" style="max-width: 900px; margin: 0 auto;">
+        
+        <!-- Profile Overview -->
+        <div class="row mb-4" style="display: flex; gap: 1.5rem; margin-bottom: 1.5rem;">
+            <div class="col-md-6" style="flex: 1;">
+                <div class="glass-panel p-4 h-100" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+                    <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--gradient-main); display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; font-size: 2rem; font-weight: bold; box-shadow: var(--shadow-glow);">
+                        {{ user.username|make_list|first|upper }}
+                    </div>
+                    <h5 style="margin-bottom: 0.5rem; font-size: 1.25rem;">{{ user.username }}</h5>
+                    <p style="color: var(--text-muted); margin-bottom: 0.25rem;">Supplier Account</p>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; opacity: 0.7;">Member since {{ user.date_joined|date:"M Y" }}</p>
+                </div>
+            </div>
+            <div class="col-md-6" style="flex: 1;">
+                <div class="glass-panel p-4 h-100" style="height: 100%;">
+                    <h6 class="mb-3" style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                        <i class="bi bi-info-circle"></i> Account Information
+                    </h6>
+                    <div style="margin-bottom: 0.75rem;">
+                        <strong style="color: var(--text-muted); display: inline-block; width: 80px;">Username:</strong> 
+                        {{ user.username }}
+                    </div>
+                    <div style="margin-bottom: 0.75rem;">
+                        <strong style="color: var(--text-muted); display: inline-block; width: 80px;">Email:</strong> 
+                        {{ user.email }}
+                    </div>
+                    <div style="margin-bottom: 0.75rem;">
+                        <strong style="color: var(--text-muted); display: inline-block; width: 80px;">Role:</strong> 
+                        <span class="badge badge-info">{{ user.get_role_display }}</span>
+                    </div>
+                    <div style="margin-bottom: 0;">
+                        <strong style="color: var(--text-muted); display: inline-block; width: 80px;">Joined:</strong> 
+                        {{ user.date_joined|date:"M d, Y" }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-panel" style="padding: 0; overflow: hidden;">
+            <div class="p-4 border-bottom" style="padding: 1.5rem; border-bottom: var(--glass-border);">
+                <h4 class="mb-0" style="display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="bi bi-person-gear"></i> Update Profile
+                </h4>
+            </div>
+            <div class="p-4" style="padding: 2rem;">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <h5 class="mb-3" style="margin-bottom: 1.5rem; color: var(--accent-primary);">Basic Information</h5>
+
+                    <div class="row mb-3" style="display: flex; gap: 1.5rem; margin-bottom: 1.5rem;">
+                        <div class="col-md-6" style="flex: 1;">
+                            <label for="{{ form.username.id_for_label }}" class="form-label" style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Username *</label>
+                            {{ form.username }}
+                            {% if form.username.errors %}
+                                <div class="text-danger" style="color: #ef4444; font-size: 0.85rem; margin-top: 0.25rem;">{{ form.username.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6" style="flex: 1;">
+                            <label for="{{ form.email.id_for_label }}" class="form-label" style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Email Address *</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                                <div class="text-danger" style="color: #ef4444; font-size: 0.85rem; margin-top: 0.25rem;">{{ form.email.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3" style="display: flex; gap: 1.5rem; margin-bottom: 1.5rem;">
+                        <div class="col-md-6" style="flex: 1;">
+                            <label for="{{ form.first_name.id_for_label }}" class="form-label" style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">First Name</label>
+                            {{ form.first_name }}
+                            {% if form.first_name.errors %}
+                                <div class="text-danger" style="color: #ef4444; font-size: 0.85rem; margin-top: 0.25rem;">{{ form.first_name.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6" style="flex: 1;">
+                            <label for="{{ form.last_name.id_for_label }}" class="form-label" style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Last Name</label>
+                            {{ form.last_name }}
+                            {% if form.last_name.errors %}
+                                <div class="text-danger" style="color: #ef4444; font-size: 0.85rem; margin-top: 0.25rem;">{{ form.last_name.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <hr class="my-4" style="border: 0; border-top: var(--glass-border); margin: 2rem 0;">
+
+                    <div class="mb-3" style="margin-bottom: 1.5rem;">
+                        <label for="{{ form.current_password.id_for_label }}" class="form-label" style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">
+                            Current Password <span style="color: #ef4444;">*</span>
+                        </label>
+                        {{ form.current_password }}
+                        {% if form.current_password.errors %}
+                            <div class="text-danger" style="color: #ef4444; font-size: 0.85rem; margin-top: 0.25rem;">{{ form.current_password.errors }}</div>
+                        {% endif %}
+                        <div class="form-text" style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem; opacity: 0.7;">Enter your current password to confirm profile changes.</div>
+                    </div>
+
+                    <div class="d-flex gap-2" style="display: flex; gap: 1rem;">
+                        <button type="submit" class="btn-premium">
+                            <i class="bi bi-check-circle"></i> Update Profile
+                        </button>
+                        <a href="{% url 'supplier:dashboard' %}" class="btn-glass">
+                            <i class="bi bi-arrow-left"></i> Back to Dashboard
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Security Notice -->
+        <div class="glass-panel mt-3" style="margin-top: 1.5rem; border-color: rgba(250, 204, 21, 0.3); background: rgba(250, 204, 21, 0.05);">
+            <div class="p-4" style="padding: 1.5rem;">
+                <div class="d-flex align-items-start" style="display: flex; align-items: flex-start; gap: 1rem;">
+                    <i class="bi bi-shield-check" style="font-size: 1.5rem; color: #facc15;"></i>
+                    <div>
+                        <h6 class="card-title mb-1" style="color: #facc15; margin-bottom: 0.5rem; font-weight: 600;">Security Notice</h6>
+                        <p class="card-text small mb-0" style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">
+                            Your profile information is kept secure. Changes to your username or email may affect how buyers contact you.
+                            Always use a strong password and keep your account information up to date.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Form overrides for this page */
+    input[type="text"],
+    input[type="email"],
+    input[type="password"] {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: var(--text-main);
+        padding: 0.75rem 1rem;
+        border-radius: var(--radius-sm);
+        font-family: var(--font-sans);
+        transition: var(--transition-base);
+    }
+
+    input:focus {
+        outline: none;
+        border-color: var(--accent-primary);
+        background: rgba(255, 255, 255, 0.05);
+        box-shadow: 0 0 0 2px rgba(100, 50, 255, 0.2);
+    }
+</style>
+{% endblock %}

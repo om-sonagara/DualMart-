@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buyer Registration - DualMart</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/accounts.css' %}">
+</head>
+<body>
+    <div class="container">
+        <h2>Register as Buyer</h2>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags %}{{ message.tags }}{% else %}info{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post" id="registerForm">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="{{ form.username.id_for_label }}">Username <span class="required">*</span></label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.username.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.email.id_for_label }}">Email <span class="required">*</span></label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.email.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.password1.id_for_label }}">Password <span class="required">*</span></label>
+                {{ form.password1 }}
+                {% if form.password1.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.password1.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.password2.id_for_label }}">Confirm Password <span class="required">*</span></label>
+                {{ form.password2 }}
+                {% if form.password2.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.password2.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            {% if form.non_field_errors %}
+                <ul class="errorlist">
+                    {% for error in form.non_field_errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            <button type="submit" class="btn">Register as Buyer</button>
+        </form>
+
+        <div class="links">
+            <p>Already have an account? <a href="{% url 'accounts:login' %}">Login</a></p>
+            <p>Want to sell? <a href="{% url 'accounts:supplier_register' %}">Register as Supplier</a></p>
+            <p><a href="{% url 'home' %}">← Back to Home</a></p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            const username = document.getElementById('{{ form.username.id_for_label }}');
+            const email = document.getElementById('{{ form.email.id_for_label }}');
+            const password1 = document.getElementById('{{ form.password1.id_for_label }}');
+            const password2 = document.getElementById('{{ form.password2.id_for_label }}');
+
+            let isValid = true;
+
+            // Clear previous errors
+            document.querySelectorAll('.errorlist').forEach(el => el.remove());
+
+            // Validate username
+            if (!username.value.trim()) {
+                showError(username, 'Username is required');
+                isValid = false;
+            } else if (username.value.length < 3) {
+                showError(username, 'Username must be at least 3 characters');
+                isValid = false;
+            }
+
+            // Validate email
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!email.value.trim()) {
+                showError(email, 'Email is required');
+                isValid = false;
+            } else if (!emailRegex.test(email.value)) {
+                showError(email, 'Please enter a valid email address');
+                isValid = false;
+            }
+
+            // Validate password
+            if (!password1.value) {
+                showError(password1, 'Password is required');
+                isValid = false;
+            } else if (password1.value.length < 8) {
+                showError(password1, 'Password must be at least 8 characters');
+                isValid = false;
+            }
+
+            // Validate password confirmation
+            if (!password2.value) {
+                showError(password2, 'Please confirm your password');
+                isValid = false;
+            } else if (password1.value !== password2.value) {
+                showError(password2, 'Passwords do not match');
+                isValid = false;
+            }
+
+            if (!isValid) {
+                e.preventDefault();
+            }
+        });
+
+        function showError(inputElement, message) {
+            const errorDiv = document.createElement('ul');
+            errorDiv.className = 'errorlist';
+            errorDiv.innerHTML = `<li>${message}</li>`;
+            inputElement.parentNode.insertBefore(errorDiv, inputElement.nextSibling);
+        }
+    </script>
+</body>
+</html>

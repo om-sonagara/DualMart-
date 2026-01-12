@@ -1,0 +1,186 @@
+{% extends 'supplier_base.html' %}
+
+{% block page_title %}{% if product %}Edit Product{% else %}Add Product{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8" style="max-width: 800px; margin: 0 auto;">
+        <div class="glass-panel" style="padding: 0; overflow: hidden;">
+            <div class="p-4 border-bottom"
+                style="padding: 1.5rem; border-bottom: var(--glass-border); background: rgba(255,255,255,0.02);">
+                <h4 class="mb-0 text-gradient">
+                    <i class="bi bi-{% if product %}pencil{% else %}plus-circle{% endif %}"
+                        style="margin-right: 0.5rem;"></i>
+                    {% if product %}Edit Product{% else %}Add New Product{% endif %}
+                </h4>
+            </div>
+            <div class="p-4" style="padding: 2rem;">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="row mb-3" style="display: flex; gap: 1.5rem; margin-bottom: 1.5rem;">
+                        <div class="col-md-6" style="flex: 1;">
+                            <label for="{{ form.name.id_for_label }}" class="form-label"
+                                style="color: var(--text-muted); margin-bottom: 0.5rem; display: block;">Product Name
+                                *</label>
+                            {{ form.name }}
+                            {% if form.name.errors %}
+                            <div class="text-danger" style="color: #ef4444; font-size: 0.85rem; margin-top: 0.25rem;">{{
+                                form.name.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6" style="flex: 1;">
+                            <label for="{{ form.category.id_for_label }}" class="form-label"
+                                style="color: var(--text-muted); margin-bottom: 0.5rem; display: block;">Category
+                                *</label>
+                            {{ form.category }}
+                            {% if form.category.errors %}
+                            <div class="text-danger" style="color: #ef4444; font-size: 0.85rem; margin-top: 0.25rem;">{{
+                                form.category.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3" style="margin-bottom: 1.5rem;">
+                        <label for="{{ form.description.id_for_label }}" class="form-label"
+                            style="color: var(--text-muted); margin-bottom: 0.5rem; display: block;">Description
+                            *</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                        <div class="text-danger" style="color: #ef4444; font-size: 0.85rem; margin-top: 0.25rem;">{{
+                            form.description.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row mb-3" style="display: flex; gap: 1.5rem; margin-bottom: 1.5rem;">
+                        <div class="col-md-6" style="flex: 1;">
+                            <label for="{{ form.price.id_for_label }}" class="form-label"
+                                style="color: var(--text-muted); margin-bottom: 0.5rem; display: block;">Price *</label>
+                            <div class="input-group" style="display: flex;">
+                                <span class="input-group-text"
+                                    style="background: rgba(255,255,255,0.05); border: var(--glass-border); color: var(--text-muted); padding: 0.5rem 1rem; border-top-left-radius: var(--radius-sm); border-bottom-left-radius: var(--radius-sm); border-right: none;">$</span>
+                                {{ form.price }}
+                            </div>
+                            {% if form.price.errors %}
+                            <div class="text-danger" style="color: #ef4444; font-size: 0.85rem; margin-top: 0.25rem;">{{
+                                form.price.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6" style="flex: 1;">
+                            <label for="{{ form.stock.id_for_label }}" class="form-label"
+                                style="color: var(--text-muted); margin-bottom: 0.5rem; display: block;">Stock Quantity
+                                *</label>
+                            {{ form.stock }}
+                            {% if form.stock.errors %}
+                            <div class="text-danger" style="color: #ef4444; font-size: 0.85rem; margin-top: 0.25rem;">{{
+                                form.stock.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3" style="margin-bottom: 1.5rem;">
+                        <label for="{{ form.discount_percentage.id_for_label }}" class="form-label"
+                            style="color: var(--text-muted); margin-bottom: 0.5rem; display: block;">Discount Percentage (%)</label>
+                        {{ form.discount_percentage }}
+                        {% if form.discount_percentage.errors %}
+                        <div class="text-danger" style="color: #ef4444; font-size: 0.85rem; margin-top: 0.25rem;">{{
+                            form.discount_percentage.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4" style="margin-bottom: 2rem;">
+                        <label for="{{ form.image.id_for_label }}" class="form-label"
+                            style="color: var(--text-muted); margin-bottom: 0.5rem; display: block;">Product
+                            Image</label>
+                        {{ form.image }}
+                        {% if form.image.errors %}
+                        <div class="text-danger" style="color: #ef4444; font-size: 0.85rem; margin-top: 0.25rem;">{{
+                            form.image.errors }}</div>
+                        {% endif %}
+                        <div class="form-text"
+                            style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem; opacity: 0.7;">
+                            Optional. Upload a product image (JPG, PNG, etc.)</div>
+                    </div>
+
+                    <div class="d-flex gap-2 pt-3 border-top"
+                        style="display: flex; gap: 1rem; padding-top: 1.5rem; border-top: var(--glass-border);">
+                        <button type="submit" class="btn-premium">
+                            <i class="bi bi-check-circle"></i>
+                            {% if product %}Update Product{% else %}Create Product{% endif %}
+                        </button>
+                        <a href="{% url 'supplier:dashboard' %}" class="btn-glass">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Form overrides for this page */
+    input[type="text"],
+    input[type="number"],
+    input[type="email"],
+    input[type="password"],
+    textarea,
+    select {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: var(--text-main);
+        padding: 0.75rem 1rem;
+        border-radius: var(--radius-sm);
+        font-family: var(--font-sans);
+        transition: var(--transition-base);
+    }
+
+    select option {
+        background-color: #1a1a1a;
+        color: #ffffff;
+    }
+
+    input[type="number"] {
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+    }
+
+    .input-group input[type="number"] {
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+        outline: none;
+        border-color: var(--accent-primary);
+        background: rgba(255, 255, 255, 0.05);
+        box-shadow: 0 0 0 2px rgba(100, 50, 255, 0.2);
+    }
+
+    input[type="file"] {
+        background: none;
+        padding: 0;
+        border: none;
+    }
+
+    input[type="file"]::file-selector-button {
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--text-main);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 0.5rem 1rem;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        margin-right: 1rem;
+        transition: var(--transition-base);
+    }
+
+    input[type="file"]::file-selector-button:hover {
+        background: rgba(255, 255, 255, 0.15);
+    }
+</style>
+{% endblock %}

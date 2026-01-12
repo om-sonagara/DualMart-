@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Buyer Dashboard - DualMart{% endblock %}</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <!-- Custom CSS -->
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+    <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <nav class="dashboard-sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="{% url 'home' %}" class="brand-logo text-gradient" style="text-decoration: none;">
+                    <i class="bi bi-box-seam-fill"></i> DualMart
+                </a>
+            </div>
+
+            <ul class="sidebar-nav">
+                <li>
+                    <small
+                        style="padding: 0 1rem; color: var(--text-muted); text-transform: uppercase; font-size: 0.75rem; font-weight: 700;">Menu</small>
+                </li>
+                <li>
+                    <a class="sidebar-link {% if request.resolver_match.url_name == 'product_list' %}active{% endif %}"
+                        href="{% url 'products:product_list' %}">
+                        <i class="bi bi-grid"></i> <span>Browse</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="sidebar-link {% if request.resolver_match.url_name == 'buyer_orders' %}active{% endif %}"
+                        href="{% url 'orders:buyer_orders' %}">
+                        <i class="bi bi-receipt"></i> <span>My Orders</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="sidebar-link {% if 'cart' in request.path %}active{% endif %}" href="{% url 'cart:cart_detail' %}">
+                        <i class="bi bi-cart"></i> <span>My Cart</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="sidebar-link" href="{% url 'home' %}">
+                        <i class="bi bi-house"></i> <span>Home</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+                    <div
+                        style="width: 40px; height: 40px; border-radius: 50%; background: var(--gradient-main); display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                        {{ user.username|make_list|first|upper }}
+                    </div>
+                    <div>
+                        <div style="font-weight: 600;">{{ user.username }}</div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">Buyer Account</div>
+                    </div>
+                </div>
+                <a href="{% url 'accounts:logout' %}" class="btn-glass"
+                    style="width: 100%; display: block; text-align: center; color: var(--text-muted); border-color: rgba(255,255,255,0.1);">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <!-- Top Navbar -->
+            <header class="dashboard-topbar">
+                <button id="sidebarToggle"
+                    style="background: none; border: none; color: var(--text-main); font-size: 1.25rem; cursor: pointer;">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <div style="font-weight: 600; font-size: 1.1rem;">
+                    {% block page_title %}Dashboard{% endblock %}
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                    <!-- Notifications or other actionable items could go here -->
+                </div>
+            </header>
+
+            <div class="dashboard-content">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Script for mobile toggle if needed, or sidebar collapse -->
+    <script>
+        document.getElementById('sidebarToggle').addEventListener('click', function () {
+            const sidebar = document.getElementById('sidebar');
+            // For now just console log, or implement simple toggle logic if we add collapsed class to layout.css
+            // Currently layout.css handles mobile hide via media query, but for desktop collapse we'd need more CSS.
+            // We can implementing simple mobile show/hide here if we want.
+        });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

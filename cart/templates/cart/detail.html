@@ -1,0 +1,130 @@
+{% extends "buyer_base.html" %}
+{% load static %}
+
+{% block title %}Your Shopping Cart{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <div class="glass-panel" style="padding: 0; overflow: hidden;">
+            <div class="p-4 border-bottom" style="padding: 1.5rem; border-bottom: var(--glass-border); background: rgba(255,255,255,0.02);">
+                <h2 class="mb-0 text-gradient">Your Shopping Cart</h2>
+            </div>
+            
+            <div class="p-4">
+                <div class="table-responsive">
+                    <table class="table mb-0" style="color: var(--text-main); width: 100%;">
+                        <thead>
+                            <tr style="background: rgba(255,255,255,0.05);">
+                                <th style="padding: 1rem; border-bottom: var(--glass-border); color: var(--text-muted); font-weight: 500;">Image</th>
+                                <th style="padding: 1rem; border-bottom: var(--glass-border); color: var(--text-muted); font-weight: 500;">Product</th>
+                                <th style="padding: 1rem; border-bottom: var(--glass-border); color: var(--text-muted); font-weight: 500;">Quantity</th>
+                                <th style="padding: 1rem; border-bottom: var(--glass-border); color: var(--text-muted); font-weight: 500;">Unit Price</th>
+                                <th style="padding: 1rem; border-bottom: var(--glass-border); color: var(--text-muted); font-weight: 500;">Price</th>
+                                <th style="padding: 1rem; border-bottom: var(--glass-border); color: var(--text-muted); font-weight: 500;">Remove</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in cart %}
+                            {% with product=item.product %}
+                            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                <td style="padding: 1rem; vertical-align: middle;">
+                                    <div style="width: 50px; height: 50px; border-radius: var(--radius-sm); overflow: hidden; background: rgba(255,255,255,0.05);">
+                                        {% if product.image %}
+                                        <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                        {% else %}
+                                        <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+                                            <i class="bi bi-box-seam" style="font-size: 1.2rem; color: var(--text-muted);"></i>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td style="padding: 1rem; vertical-align: middle;">
+                                    <h6 style="margin: 0;">{{ product.name }}</h6>
+                                </td>
+                                <td style="padding: 1rem; vertical-align: middle;">
+                                    <form action="{% url 'cart:cart_add' product.id %}" method="post" class="quantity-form">
+                                        {% csrf_token %}
+                                        {{ item.update_quantity_form.quantity }}
+                                        {{ item.update_quantity_form.update }}
+                                        <!-- Update button removed for auto-submit -->
+                                    </form>
+                                </td>
+                                <td style="padding: 1rem; vertical-align: middle;">${{ item.price }}</td>
+                                <td style="padding: 1rem; vertical-align: middle;">${{ item.total_price }}</td>
+                                <td style="padding: 1rem; vertical-align: middle;">
+                                    <a href="{% url 'cart:cart_remove' product.id %}" class="text-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endwith %}
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center p-5" style="color: var(--text-muted);">
+                                    Your cart is empty.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            
+                            {% if cart %}
+                            <tr style="background: rgba(255,255,255,0.02); font-weight: bold;">
+                                <td colspan="4" style="padding: 1rem; text-align: right;">Total</td>
+                                <td colspan="2" style="padding: 1rem; color: var(--accent-primary); font-size: 1.2rem;">
+                                    ${{ cart.get_total_price }}
+                                </td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="{% url 'home' %}" class="btn-glass">Continue Shopping</a>
+                    {% if cart %}
+                    <a href="{% url 'orders:checkout_cart' %}" class="btn-premium">Checkout</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Styling for quantity selector in cart */
+    select {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: var(--text-main);
+        padding: 0.3rem 0.5rem;
+        border-radius: var(--radius-sm);
+    }
+    select:focus {
+        outline: none;
+        border-color: var(--accent-primary);
+        background: rgba(255, 255, 255, 0.08);
+    }
+    
+    /* Ensure dropdown options are visible in dark mode */
+    option {
+        background-color: #1e293b; /* Dark background matching theme */
+        color: #ffffff; /* White text */
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const forms = document.querySelectorAll('.quantity-form');
+        forms.forEach(form => {
+            const select = form.querySelector('select');
+            if (select) {
+                select.addEventListener('change', function() {
+                    form.submit();
+                });
+            }
+        });
+    });
+</script>
+{% endblock %}

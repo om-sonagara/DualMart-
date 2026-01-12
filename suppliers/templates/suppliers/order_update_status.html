@@ -1,0 +1,115 @@
+{% extends 'supplier_base.html' %}
+
+{% block page_title %}Update Order Status{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8" style="max-width: 800px; margin: 0 auto;">
+        
+        <div class="glass-panel" style="padding: 0; overflow: hidden;">
+            <div class="p-4 border-bottom" style="padding: 1.5rem; border-bottom: var(--glass-border);">
+                <h4 class="mb-0" style="display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="bi bi-pencil-square"></i> Update Order Status
+                </h4>
+            </div>
+            <div class="p-4" style="padding: 2rem;">
+                <!-- Order Details -->
+                <div class="glass-panel mb-4" style="background: rgba(255, 255, 255, 0.03); border: var(--glass-border); margin-bottom: 2rem;">
+                    <div class="p-4 border-bottom" style="padding: 1rem 1.5rem; border-bottom: var(--glass-border); background: rgba(56, 189, 248, 0.1);">
+                        <h6 class="mb-0 text-gradient" style="display: flex; align-items: center; gap: 0.5rem; margin: 0;">
+                            <i class="bi bi-info-circle"></i> Order #{{ order.id }} Details
+                        </h6>
+                    </div>
+                    <div class="p-4" style="padding: 1.5rem;">
+                        <div class="row" style="display: flex; gap: 2rem; flex-wrap: wrap;">
+                            <div class="col-md-6" style="flex: 1; min-width: 250px;">
+                                <p style="margin-bottom: 0.75rem;"><strong>Product:</strong> {{ order.product.name }}</p>
+                                <p style="margin-bottom: 0.75rem;"><strong>Buyer:</strong> {{ order.buyer.username }}</p>
+                                <p style="margin-bottom: 0.75rem;"><strong>Quantity:</strong> {{ order.quantity }}</p>
+                                <p style="margin-bottom: 0;"><strong>Total:</strong> <span style="color: #4ade80; font-weight: bold;">${{ order.total_price }}</span></p>
+                            </div>
+                            <div class="col-md-6" style="flex: 1; min-width: 250px;">
+                                <p style="margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem;">
+                                    <strong>Current Status:</strong>
+                                    {% if order.status == 'pending' %}
+                                        <span class="badge badge-warning">Pending</span>
+                                    {% elif order.status == 'confirmed' %}
+                                        <span class="badge badge-info">Confirmed</span>
+                                    {% elif order.status == 'shipped' %}
+                                        <span class="badge badge-info">Shipped</span>
+                                    {% elif order.status == 'delivered' %}
+                                        <span class="badge badge-success">Delivered</span>
+                                    {% elif order.status == 'cancelled' %}
+                                        <span class="badge badge-danger">Cancelled</span>
+                                    {% endif %}
+                                </p>
+                                <p style="margin-bottom: 0.75rem;"><strong>Ordered on:</strong> <span style="color: var(--text-muted);">{{ order.created_at|date:"M d, Y H:i" }}</span></p>
+                                {% if order.shipping_address %}
+                                    <p style="margin-bottom: 0.75rem;"><strong>Shipping Address:</strong> {{ order.shipping_address }}</p>
+                                {% endif %}
+                                {% if order.notes %}
+                                    <p style="margin-bottom: 0;"><strong>Notes:</strong> {{ order.notes }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Update Status Form -->
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-3" style="margin-bottom: 2rem;">
+                        <label for="{{ form.status.id_for_label }}" class="form-label" style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Update Order Status</label>
+                        {{ form.status }}
+                        {% if form.status.errors %}
+                            <div class="text-danger" style="color: #ef4444; font-size: 0.85rem; margin-top: 0.25rem;">{{ form.status.errors }}</div>
+                        {% endif %}
+                        <div class="form-text" style="color: var(--text-muted); opacity: 0.7; font-size: 0.85rem; margin-top: 0.5rem;">Select the new status for this order</div>
+                    </div>
+
+                    <div class="d-flex gap-2" style="display: flex; gap: 1rem; align-items: center;">
+                        <button type="submit" class="btn-premium">
+                            <i class="bi bi-check-circle"></i> Update Status
+                        </button>
+                        <a href="{% url 'supplier:orders' %}" class="btn-glass">
+                            <i class="bi bi-arrow-left"></i> Back to Orders
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Form overrides */
+    select {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: var(--text-main);
+        padding: 0.75rem 1rem;
+        border-radius: var(--radius-sm);
+        font-family: var(--font-sans);
+        transition: var(--transition-base);
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 0.75rem center;
+        background-size: 16px 12px;
+    }
+
+    select:focus {
+        outline: none;
+        border-color: var(--accent-primary);
+        background-color: rgba(255, 255, 255, 0.05);
+        box-shadow: 0 0 0 2px rgba(100, 50, 255, 0.2);
+    }
+    
+    select option {
+        background-color: var(--bg-surface);
+        color: var(--text-main);
+    }
+</style>
+{% endblock %}

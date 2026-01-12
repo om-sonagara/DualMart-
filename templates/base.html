@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DualMart{% endblock %}</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <!-- Custom CSS -->
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+    <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Navigation -->
+        <nav class="main-navbar">
+            <div class="nav-content">
+                <a class="brand-logo text-gradient" href="{% url 'home' %}">
+                    <i class="bi bi-box-seam-fill"></i> DualMart
+                </a>
+
+                <ul class="nav-links">
+                    <li>
+                        <a class="nav-link" href="{% url 'products:product_list' %}">
+                            <i class="bi bi-grid"></i> Products
+                        </a>
+                    </li>
+                    {% if user.is_authenticated %}
+                    {% if user.role == 'supplier' %}
+                    <li>
+                        <a class="nav-link" href="{% url 'supplier:dashboard' %}">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <a class="nav-link" href="{% url 'supplier:analytics' %}">
+                            <i class="bi bi-graph-up"></i> Analytics
+                        </a>
+                    </li>
+                    {% elif user.role == 'buyer' %}
+                    <li>
+                        <a class="nav-link" href="{% url 'orders:buyer_orders' %}">
+                            <i class="bi bi-receipt"></i> My Orders
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% endif %}
+                </ul>
+
+                <div class="nav-actions">
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'accounts:logout' %}" class="btn-glass">
+                        <i class="bi bi-box-arrow-right"></i> Logout
+                    </a>
+                    {% else %}
+                    <a href="{% url 'accounts:login' %}" class="nav-link">Login</a>
+                    <a href="{% url 'accounts:buyer_register' %}" class="btn-premium">Register</a>
+                    {% endif %}
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-wrapper">
+            {% if messages %}
+            <div style="max-width: 1200px; margin: 0 auto; padding: 1rem 2rem;">
+                {% for message in messages %}
+                <div class="alert" style="background: rgba(74, 222, 128, 0.1); border: 1px solid #4ade80; color: #fff; padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1rem; backdrop-filter: blur(10px);">
+                    <i class="bi bi-check-circle-fill" style="color: #4ade80; margin-right: 0.5rem;"></i>
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+
+        <!-- Footer -->
+        <footer class="main-footer">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h5 class="text-gradient">DualMart</h5>
+                    <p style="color: var(--text-muted); max-width: 300px;">
+                        Experience the future of commerce. Premium products, seamless transactions.
+                    </p>
+                </div>
+                <div class="footer-section">
+                    <h5>Explore</h5>
+                    <ul class="footer-list">
+                        <li><a href="{% url 'products:product_list' %}">All Products</a></li>
+                    </ul>   
+                </div>
+                <div class="footer-section">
+                    <h5>Account</h5>
+                    <ul class="footer-list">
+                        {% if user.is_authenticated %}
+                            <li><span style="color: var(--text-muted);">Logged in as {{ user.username }}</span></li>
+                        {% else %}
+                        <li><a href="{% url 'accounts:login' %}">Login</a></li>
+                        <li><a href="{% url 'accounts:buyer_register' %}">Register</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+            <div
+                style="text-align: center; color: var(--text-muted); padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.05); margin-top: 2rem;">
+                <p>&copy; 2026 DualMart. All rights reserved.</p>
+            </div>
+        </footer>
+    </div>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

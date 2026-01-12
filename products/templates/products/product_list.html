@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Products - DualMart{% endblock %}
+
+{% block extra_head %}
+<!-- Removed local products.css to use global theme -->
+{% endblock %}
+
+{% block content %}
+<div class="glass-panel" style="padding: 2rem; margin-bottom: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1 class="text-gradient">Browse Products</h1>
+            <p style="color: var(--text-muted);">Discover premium items from trusted suppliers</p>
+        </div>
+
+        <!-- Search and Filter Form -->
+        <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <input type="text" name="q" value="{{ query }}" placeholder="Search products..." class="form-control"
+                style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: var(--text-main); padding: 0.5rem 1rem; border-radius: var(--radius-sm);">
+
+            <select name="category"
+                style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: var(--text-main); padding: 0.5rem 1rem; border-radius: var(--radius-sm);">
+
+                <option value="" {% if not selected_category %}selected{% endif %} style="background-color: #fff; color: #000;">All Categories</option>
+
+                {% for cat in categories %}
+                <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %} style="background-color: #fff; color: #000;">
+                    {{ cat|title }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="btn-premium">
+                <i class="bi bi-search"></i>
+            </button>
+            <a href="{% url 'cart:cart_detail' %}" class="btn-glass" title="View Cart">
+                <i class="bi bi-cart"></i>
+            </a>
+        </form>
+    </div>
+</div>
+
+
+<!-- Products Grid -->
+<div class="card-grid">
+    {% for product in products %}
+    <div class="product-card">
+        <div class="card-img-wrapper">
+            {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="card-img">
+            {% else %}
+            <div
+                style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.05);">
+                <span style="color: var(--text-muted);">No Image</span>
+            </div>
+            {% endif %}
+            <!-- Optional: Add overlay buttons here -->
+            {% if product.discount_percentage > 0 %}
+            <div style="position: absolute; top: 10px; right: 10px; background: #ef4444; color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-weight: bold; font-size: 0.8rem; z-index: 10;">
+                {{ product.discount_percentage|floatformat:0 }}% OFF
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="card-body">
+            <h3 class="card-title">{{ product.name }}</h3>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    {% if product.discount_percentage > 0 %}
+                    <span class="card-price">${{ product.discounted_price|floatformat:2 }}</span>
+                    <span class="text-muted text-decoration-line-through" style="font-size: 0.9rem;">${{ product.price }}</span>
+                    {% else %}
+                    <span class="card-price">${{ product.price }}</span>
+                    {% endif %}
+                </div>
+                {% if product.stock > 0 %}
+                <span
+                    style="font-size: 0.8rem; color: #4ade80; background: rgba(74, 222, 128, 0.1); padding: 0.25rem 0.5rem; border-radius: var(--radius-full);">In
+                    Stock</span>
+                {% else %}
+                <span
+                    style="font-size: 0.8rem; color: #f87171; background: rgba(248, 113, 113, 0.1); padding: 0.25rem 0.5rem; border-radius: var(--radius-full);">Out
+                    of Stock</span>
+                {% endif %}
+            </div>
+            <p style="font-size: 0.9rem; color: var(--text-muted);">by {{ product.supplier.username }}</p>
+
+            <div style="display: flex; gap: 0.5rem; margin-top: auto;">
+                <a href="{% url 'products:product_detail' product.pk %}" class="btn-glass"
+                    style="text-align: center; flex: 1;">
+                    View Details
+                </a>
+                {% if product.stock > 0 and user.role == 'buyer' %}
+                <form action="{% url 'cart:cart_add' product.id %}" method="post" style="display: flex;">
+                    {% csrf_token %}
+                    <input type="hidden" name="quantity" value="1">
+                    <button type="submit" class="btn-premium" style="aspect-ratio: 1; padding: 0.5rem; display: flex; align-items: center; justify-content: center;" title="Add to Cart">
+                        <i class="bi bi-cart-plus"></i>
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div style="grid-column: 1 / -1; text-align: center; padding: 4rem;">
+        <i class="bi bi-search" style="font-size: 3rem; color: var(--text-muted); opacity: 0.5;"></i>
+        <h3 style="margin-top: 1rem; color: var(--text-muted);">No products found</h3>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

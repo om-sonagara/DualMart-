@@ -1,0 +1,59 @@
+{% extends 'supplier_base.html' %}
+
+{% block page_title %}Delete Product{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center" style="min-height: 60vh; align-items: center;">
+    <div class="col-lg-6" style="max-width: 600px; margin: 0 auto;">
+        <div class="glass-panel" style="padding: 0; overflow: hidden; border-color: rgba(239, 68, 68, 0.3);">
+            <div class="p-4 border-bottom"
+                style="padding: 1.5rem; border-bottom: 1px solid rgba(239, 68, 68, 0.2); background: rgba(239, 68, 68, 0.05);">
+                <h4 class="mb-0" style="color: #ef4444; display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    Delete Product
+                </h4>
+            </div>
+
+            <div class="p-4" style="padding: 2rem;">
+                <p style="font-size: 1.1rem; color: var(--text-main); margin-bottom: 1rem;">
+                    Are you sure you want to delete <strong class="text-gradient">{{ product.name }}</strong>?
+                </p>
+                <div
+                    style="background: rgba(255,255,255,0.03); padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1.5rem; border: 1px solid rgba(255,255,255,0.05);">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span style="color: var(--text-muted);">Price:</span>
+                        <span>${{ product.price }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span style="color: var(--text-muted);">Stock:</span>
+                        <span>{{ product.stock }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: var(--text-muted);">Category:</span>
+                        <span>{{ product.category }}</span>
+                    </div>
+                </div>
+
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 2rem;">
+                    This action cannot be undone. The product will be permanently removed from your catalog and any
+                    associated order history linkage may be affected.
+                </p>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div style="display: flex; gap: 1rem;">
+                        <button type="submit" class="btn"
+                            style="background: #ef4444; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: var(--radius-full); font-weight: 600; cursor: pointer; flex: 1; transition: all 0.2s;">
+                            <i class="bi bi-trash"></i> Yes, Delete Permanent
+                        </button>
+                        <a href="{% url 'supplier:dashboard' %}" class="btn-glass"
+                            style="flex: 1; text-align: center; display: block;">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

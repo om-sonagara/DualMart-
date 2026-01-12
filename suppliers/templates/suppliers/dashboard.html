@@ -1,0 +1,162 @@
+{% extends 'supplier_base.html' %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="glass-panel p-4">
+        <div class="d-flex justify-content-between align-items-center"
+            style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h3 class="text-gradient" style="font-size: 2rem; margin-bottom: 0.5rem;">{{ products|length }}</h3>
+                <p style="color: var(--text-muted); margin: 0;">Total Products</p>
+            </div>
+            <i class="bi bi-box-seam" style="font-size: 2.5rem; color: rgba(255,255,255,0.1);"></i>
+        </div>
+    </div>
+
+    <div class="glass-panel p-4">
+        <div class="d-flex justify-content-between align-items-center"
+            style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h3 class="text-gradient" style="font-size: 2rem; margin-bottom: 0.5rem;">{{ total_orders|default:0 }}
+                </h3>
+                <p style="color: var(--text-muted); margin: 0;">Total Orders</p>
+            </div>
+            <i class="bi bi-receipt" style="font-size: 2.5rem; color: rgba(255,255,255,0.1);"></i>
+        </div>
+    </div>
+
+    <div class="glass-panel p-4">
+        <div class="d-flex justify-content-between align-items-center"
+            style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h3 class="text-gradient" style="font-size: 2rem; margin-bottom: 0.5rem;">
+                    ${{ total_revenue|default:"0.00" }}</h3>
+                <p style="color: var(--text-muted); margin: 0;">Total Revenue</p>
+            </div>
+            <i class="bi bi-currency-dollar" style="font-size: 2.5rem; color: rgba(255,255,255,0.1);"></i>
+        </div>
+    </div>
+
+    <div class="glass-panel p-4">
+        <div class="d-flex justify-content-between align-items-center"
+            style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h3 class="text-gradient" style="font-size: 2rem; margin-bottom: 0.5rem;">
+                    {{ active_products|default:0 }}</h3>
+                <p style="color: var(--text-muted); margin: 0;">Active Products</p>
+            </div>
+            <i class="bi bi-check-circle" style="font-size: 2.5rem; color: rgba(255,255,255,0.1);"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="glass-panel p-4 mb-4" style="padding: 1.5rem; margin-bottom: 2rem;">
+    <h5 class="mb-3" style="margin-bottom: 1rem;">Quick Actions</h5>
+    <div class="quick-actions-grid">
+        <a href="{% url 'supplier:product_create' %}" class="btn-premium">
+            <i class="bi bi-plus-circle"></i> Add New Product
+        </a>
+        <a href="{% url 'supplier:orders' %}" class="btn-glass">
+            <i class="bi bi-receipt"></i> View Orders
+        </a>
+        <a href="{% url 'supplier:analytics' %}" class="btn-glass">
+            <i class="bi bi-graph-up"></i> Analytics
+        </a>
+    </div>
+</div>
+
+<!-- Recent Products -->
+<div class="section-header">
+    <h4 class="mb-0">Your Products</h4>
+    <a href="{% url 'supplier:dashboard' %}#products" class="btn-glass"
+        style="font-size: 0.9rem; padding: 0.5rem 1rem;">View All</a>
+</div>
+
+{% if products %}
+<div class="glass-panel" style="padding: 0; overflow: hidden;">
+    <div class="table-responsive">
+        <table class="table mb-0" style="color: var(--text-main); width: 100%;">
+            <thead>
+                <tr style="background: rgba(255,255,255,0.05);">
+                    <th style="padding: 0.75rem 1rem; border-bottom: var(--glass-border); color: var(--text-muted); font-weight: 500; width: 60px;">Image</th>
+                    <th style="padding: 0.75rem 1rem; border-bottom: var(--glass-border); color: var(--text-muted); font-weight: 500;">Product Name</th>
+                    <th style="padding: 0.75rem 1rem; border-bottom: var(--glass-border); color: var(--text-muted); font-weight: 500;">Category</th>
+                    <th style="padding: 0.75rem 1rem; border-bottom: var(--glass-border); color: var(--text-muted); font-weight: 500;">Price</th>
+                    <th style="padding: 0.75rem 1rem; border-bottom: var(--glass-border); color: var(--text-muted); font-weight: 500;">Stock</th>
+                    <th style="padding: 0.75rem 1rem; border-bottom: var(--glass-border); color: var(--text-muted); font-weight: 500; text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products|slice:":6" %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                    <td style="padding: 0.75rem 1rem; vertical-align: middle;">
+                        <div style="width: 40px; height: 40px; border-radius: var(--radius-sm); overflow: hidden; background: rgba(255,255,255,0.05);">
+                            {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                            {% else %}
+                            <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+                                <i class="bi bi-image" style="font-size: 1rem; color: var(--text-muted);"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td style="padding: 0.75rem 1rem; vertical-align: middle; font-weight: 500;">{{ product.name|truncatechars:30 }}</td>
+                    <td style="padding: 0.75rem 1rem; vertical-align: middle; color: var(--text-muted);">{{ product.get_category_display }}</td>
+                    <td style="padding: 0.75rem 1rem; vertical-align: middle;">
+                        {% if product.discount_percentage > 0 %}
+                        <div style="display: flex; flex-direction: column;">
+                            <span style="color: var(--accent-secondary); font-weight: 600;">${{ product.discounted_price|floatformat:2 }}</span>
+                            <span style="text-decoration: line-through; color: var(--text-muted); font-size: 0.8rem;">${{ product.price }}</span>
+                        </div>
+                        {% else %}
+                        <span>${{ product.price }}</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 0.75rem 1rem; vertical-align: middle;">
+                        {% if product.stock > 0 %}
+                        <span style="color: #4ade80; background: rgba(74, 222, 128, 0.1); padding: 0.25rem 0.5rem; border-radius: var(--radius-full); font-size: 0.8rem;">
+                            {{ product.stock }} in stock
+                        </span>
+                        {% else %}
+                        <span style="color: #ef4444; background: rgba(239, 68, 68, 0.1); padding: 0.25rem 0.5rem; border-radius: var(--radius-full); font-size: 0.8rem;">
+                            Out of Stock
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 0.75rem 1rem; vertical-align: middle; text-align: right;">
+                        <div class="btn-group">
+                            <a href="{% url 'products:product_detail' product.pk %}" class="btn-glass" style="padding: 0.4rem 0.6rem; margin-right: 0.25rem;" title="View">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{% url 'supplier:product_update' product.pk %}" class="btn-glass" style="padding: 0.4rem 0.6rem; margin-right: 0.25rem;" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'supplier:product_delete' product.pk %}" class="btn-glass" style="padding: 0.4rem 0.6rem; color: #ef4444;" title="Delete">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="glass-panel" style="text-align: center; padding: 4rem 2rem;">
+    <i class="bi bi-box-seam"
+        style="font-size: 4rem; color: var(--text-muted); margin-bottom: 1rem; display: block;"></i>
+    <h5 style="margin-bottom: 0.5rem;">No products yet</h5>
+    <p style="color: var(--text-muted); margin-bottom: 2rem;">Start building your catalog by adding your first product!
+    </p>
+    <a href="{% url 'supplier:product_create' %}" class="btn-premium">
+        <i class="bi bi-plus-circle"></i> Add Your First Product
+    </a>
+</div>
+{% endif %}
+
+{% endblock %}

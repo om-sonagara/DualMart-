@@ -1,0 +1,85 @@
+{% extends 'buyer_base.html' %}
+
+{% block title %}Checkout - DualMart{% endblock %}
+
+{% block page_title %}Checkout{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="glass-panel" style="padding: 0; overflow: hidden;">
+            <div class="p-4 border-bottom" style="padding: 1.5rem; border-bottom: var(--glass-border); background: rgba(255,255,255,0.02);">
+                <h4 class="mb-0 text-gradient">
+                    <i class="bi bi-credit-card" style="margin-right: 0.5rem;"></i>
+                    Finalize Your Order
+                </h4>
+            </div>
+
+            <div class="p-4">
+                <div class="mb-4">
+                    <h5 style="margin-bottom: 1rem;">Review Items</h5>
+                    <div style="background: rgba(255,255,255,0.03); border-radius: var(--radius-sm); overflow: hidden;">
+                        {% for item in cart %}
+                        <div style="display: flex; justify-content: space-between; padding: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                            <div>
+                                <span style="font-weight: 500;">{{ item.product.name }}</span>
+                                <span style="color: var(--text-muted); font-size: 0.9rem;">x {{ item.quantity }}</span>
+                            </div>
+                            <span style="font-weight: 600;">${{ item.total_price }}</span>
+                        </div>
+                        {% endfor %}
+                        <div style="display: flex; justify-content: space-between; padding: 1rem; background: rgba(255,255,255,0.05); font-weight: 700;">
+                            <span>Total</span>
+                            <span style="color: var(--accent-primary); font-size: 1.2rem;">${{ cart.get_total_price }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.shipping_address.id_for_label }}" class="form-label">Shipping Address *</label>
+                        {{ form.shipping_address }}
+                        {% if form.shipping_address.errors %}
+                        <div class="text-danger small mt-1">{{ form.shipping_address.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.notes.id_for_label }}" class="form-label">Special Instructions</label>
+                        {{ form.notes }}
+                        {% if form.notes.errors %}
+                        <div class="text-danger small mt-1">{{ form.notes.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn-premium" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 1rem;">
+                            <i class="bi bi-bag-check-fill"></i> Confirm Order
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<style>
+    textarea {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: var(--text-main);
+        padding: 0.75rem 1rem;
+        border-radius: var(--radius-sm);
+        width: 100%;
+    }
+    textarea:focus {
+        outline: none;
+        border-color: var(--accent-primary);
+        background: rgba(255, 255, 255, 0.08);
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends 'buyer_base.html' %}
+
+{% block page_title %}Cancel Order{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="bi bi-x-circle text-danger"></i> Cancel Order</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <strong>Are you sure you want to cancel Order #{{ order.id }}?</strong><br>
+                    This action cannot be undone. Your order will be cancelled and any held stock will be released.
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Order Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Product:</strong> {{ order.product.name }}</p>
+                                <p><strong>Supplier:</strong> {{ order.product.supplier.username }}</p>
+                                <p><strong>Quantity:</strong> {{ order.quantity }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Total Price:</strong> ${{ order.total_price }}</p>
+                                <p><strong>Status:</strong>
+                                    <span class="badge
+                                        {% if order.status == 'pending' %}bg-warning
+                                        {% elif order.status == 'confirmed' %}bg-info
+                                        {% elif order.status == 'shipped' %}bg-primary
+                                        {% elif order.status == 'delivered' %}bg-success
+                                        {% elif order.status == 'cancelled' %}bg-danger
+                                        {% endif %}">
+                                        {{ order.get_status_display }}
+                                    </span>
+                                </p>
+                                <p><strong>Ordered on:</strong> {{ order.created_at|date:"M d, Y H:i" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-x-circle"></i> Yes, Cancel Order
+                        </button>
+                        <a href="{% url 'orders:buyer_orders' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Keep Order
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

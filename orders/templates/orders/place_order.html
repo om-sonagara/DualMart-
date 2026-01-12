@@ -1,0 +1,165 @@
+{% extends 'buyer_base.html' %}
+
+{% block title %}Place Order - {{ product.name }}{% endblock %}
+
+{% block page_title %}Place Order{% endblock %}
+
+{% block extra_head %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/orders.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8" style="max-width: 800px; margin: 0 auto;">
+        <div class="glass-panel" style="padding: 0; overflow: hidden;">
+            <div class="p-4 border-bottom"
+                style="padding: 1.5rem; border-bottom: var(--glass-border); background: rgba(255,255,255,0.02);">
+                <h4 class="mb-0 text-gradient">
+                    <i class="bi bi-cart-plus" style="margin-right: 0.5rem;"></i>
+                    Place Your Order
+                </h4>
+            </div>
+
+            <div class="p-4" style="padding: 2rem;">
+                <!-- Product Details -->
+                <div style="display: flex; gap: 1.5rem; margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                    <div style="width: 100px; height: 100px; border-radius: var(--radius-md); overflow: hidden; background: rgba(255,255,255,0.05); flex-shrink: 0;">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                        {% else %}
+                        <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+                            <i class="bi bi-box-seam" style="font-size: 2rem; color: var(--text-muted);"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <h4 style="margin-bottom: 0.5rem;">{{ product.name }}</h4>
+                        <p style="color: var(--text-muted); margin-bottom: 0.5rem;">by {{ product.supplier.username }}</p>
+                        <div style="margin-bottom: 0.5rem;">
+                            {% if product.discount_percentage > 0 %}
+                            <span style="text-decoration: line-through; color: var(--text-muted); font-size: 0.9rem; margin-right: 0.5rem;">${{ product.price }}</span>
+                            <span style="color: var(--accent-secondary); font-size: 1.1rem; font-weight: 600;">${{ product.discounted_price|floatformat:2 }}</span>
+                            <span style="background: rgba(74, 222, 128, 0.1); color: #4ade80; padding: 0.15rem 0.5rem; border-radius: var(--radius-full); font-size: 0.75rem; vertical-align: middle; margin-left: 0.5rem;">
+                                {{ product.discount_percentage|floatformat:0 }}% OFF
+                            </span>
+                            {% else %}
+                            <span style="font-size: 1.1rem; font-weight: 600;">${{ product.price }}</span>
+                            {% endif %}
+                        </div>
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">
+                            {% if product.stock > 0 %}
+                            <span style="color: #4ade80;">In Stock ({{ product.stock }} available)</span>
+                            {% else %}
+                            <span style="color: #ef4444;">Out of Stock</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+
+                {% if messages %}
+                {% for message in messages %}
+                <div class="alert" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: #ef4444; padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1.5rem;">
+                    {{ message }}
+                </div>
+                {% endfor %}
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="row mb-3" style="display: flex; gap: 1.5rem; margin-bottom: 1.5rem;">
+                        <div class="col-md-4" style="flex: 0 0 150px;">
+                            <label for="{{ form.quantity.id_for_label }}" class="form-label" style="color: var(--text-muted); margin-bottom: 0.5rem; display: block;">Quantity *</label>
+                            {{ form.quantity }}
+                            {% if form.quantity.errors %}
+                            <div class="text-danger" style="color: #ef4444; font-size: 0.85rem; margin-top: 0.25rem;">{{ form.quantity.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-8" style="flex: 1;">
+                            <label for="{{ form.shipping_address.id_for_label }}" class="form-label" style="color: var(--text-muted); margin-bottom: 0.5rem; display: block;">Shipping Address *</label>
+                            {{ form.shipping_address }}
+                            {% if form.shipping_address.errors %}
+                            <div class="text-danger" style="color: #ef4444; font-size: 0.85rem; margin-top: 0.25rem;">{{ form.shipping_address.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-4" style="margin-bottom: 2rem;">
+                        <label for="{{ form.notes.id_for_label }}" class="form-label" style="color: var(--text-muted); margin-bottom: 0.5rem; display: block;">Special Instructions</label>
+                        {{ form.notes }}
+                        {% if form.notes.errors %}
+                        <div class="text-danger" style="color: #ef4444; font-size: 0.85rem; margin-top: 0.25rem;">{{ form.notes.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Order Summary -->
+                    <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: var(--radius-sm); padding: 1.5rem; margin-bottom: 2rem;">
+                        <h5 style="margin-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.5rem;">Order Summary</h5>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; color: var(--text-muted);">
+                            <span>Quantity</span>
+                            <span id="quantity-display">{{ form.quantity.value|default:1 }}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; color: var(--text-muted);">
+                            <span>Unit Price</span>
+                            <span>${{ product.discounted_price|floatformat:2 }}</span>
+                        </div>
+                        <div style="border-top: 1px solid rgba(255,255,255,0.05); margin: 0.5rem 0;"></div>
+                        <div style="display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 600; color: var(--accent-primary);">
+                            <span>Total</span>
+                            <span id="total-display">${{ product.discounted_price|floatformat:2 }}</span>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 1rem;">
+                        <button type="submit" class="btn-premium" style="flex: 1; display: flex; justify-content: center; align-items: center; gap: 0.5rem;">
+                            <i class="bi bi-bag-check"></i> Place Order
+                        </button>
+                        <a href="{% url 'products:product_detail' product.pk %}" class="btn-glass" style="padding: 0.75rem 1.5rem;">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Styling overrides for form elements */
+    input[type="number"], 
+    textarea {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: var(--text-main);
+        padding: 0.75rem 1rem;
+        border-radius: var(--radius-sm);
+        font-family: var(--font-sans);
+        transition: var(--transition-base);
+    }
+    
+    input:focus, textarea:focus {
+        outline: none;
+        border-color: var(--accent-primary);
+        background: rgba(255, 255, 255, 0.05);
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Update total price when quantity changes
+    document.getElementById('{{ form.quantity.id_for_label }}').addEventListener('input', function() {
+        const quantity = parseInt(this.value) || 0;
+        // Use discounted price for calculation
+        const unitPrice = parseFloat("{{ product.discounted_price }}");
+        const total = quantity * unitPrice;
+
+        document.getElementById('quantity-display').textContent = quantity;
+        document.getElementById('total-display').textContent = '$' + total.toFixed(2);
+    });
+</script>
+{% endblock %}
